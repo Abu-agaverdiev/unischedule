@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Учебный центр | Управление расписанием</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #eef2f7; }
+
+        .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #1a2a3a 0%, #0f1a24 100%); }
+        .login-card { background: white; border-radius: 24px; padding: 40px; width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; }
+        .login-card h1 { color: #2c3e50; margin-bottom: 10px; }
+        .login-card .subtitle { color: #7f8c8d; margin-bottom: 30px; }
+        .login-card input { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; }
+        .login-card button { width: 100%; padding: 14px; background: #3498db; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        .login-card button:hover { background: #2980b9; }
+        .error-msg { color: #e74c3c; margin-top: 15px; font-size: 14px; }
+
+        .main-layout { display: flex; min-height: 100vh; }
+        .left-panel { width: 280px; background: linear-gradient(180deg, #1a2a3a 0%, #0f1a24 100%); color: white; padding: 40px 20px; box-shadow: 2px 0 12px rgba(0,0,0,0.1); }
+        .logo { font-size: 26px; font-weight: bold; text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid rgba(255,255,255,0.2); }
+        .user-info { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; margin-bottom: 30px; text-align: center; }
+        .user-role { font-size: 12px; opacity: 0.7; margin-top: 5px; }
+        .logout-btn { width: 100%; padding: 10px; background: rgba(231,76,60,0.8); color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+        .logout-btn:hover { background: #e74c3c; }
+        .nav-btn { width: 100%; padding: 14px 20px; margin: 10px 0; background: rgba(255,255,255,0.08); border: none; border-radius: 12px; color: white; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+        .nav-btn:hover { background: rgba(255,255,255,0.18); }
+        .nav-btn.active { background: #3498db; box-shadow: 0 4px 12px rgba(52,152,219,0.3); }
+
+        .right-panel { flex: 1; padding: 30px 35px; background: #f4f6f9; overflow-y: auto; }
+        .page-title { font-size: 28px; color: #2c3e50; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 3px solid #3498db; display: inline-block; }
+
+        .admin-card { background: white; border-radius: 20px; padding: 25px; margin-bottom: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .admin-card h3 { color: #2c3e50; margin-bottom: 20px; font-size: 20px; padding-bottom: 10px; border-bottom: 2px solid #e0e0e0; display: flex; align-items: center; gap: 10px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; align-items: flex-end; }
+        .form-row input, .form-row select { padding: 10px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; flex: 1; min-width: 150px; }
+        .form-row button { flex: 0 0 auto; }
+        button { padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .btn-add { background: #27ae60; color: white; }
+        .btn-add:hover { background: #219a52; }
+        .btn-edit { background: #3498db; color: white; }
+        .btn-edit:hover { background: #2980b9; }
+        .btn-delete { background: #e74c3c; color: white; }
+        .btn-delete:hover { background: #c0392b; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .data-table th { background: #34495e; color: white; font-weight: 600; }
+        .data-table tr:hover { background: #f8f9fa; }
+        .inline-btn { padding: 5px 12px; font-size: 12px; border-radius: 6px; margin: 0 3px; }
+
+        .week-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .group-selector { margin-bottom: 25px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .week-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+        .day-tab { padding: 10px 22px; border-radius: 30px; background: #f0f2f5; cursor: pointer; transition: 0.2s; font-weight: 500; }
+        .day-tab:hover { background: #e0e0e0; }
+        .day-tab.active { background: #3498db; color: white; }
+        .schedule-item { background: #f8f9fa; border-radius: 12px; padding: 15px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #3498db; }
+        .schedule-info { flex: 1; }
+        .schedule-subject { font-size: 18px; font-weight: 600; color: #2c3e50; }
+        .schedule-details { display: flex; gap: 20px; font-size: 13px; color: #7f8c8d; margin-top: 5px; }
+        .schedule-time { font-size: 14px; font-weight: 500; color: #27ae60; margin-top: 4px; }
+        .schedule-date { font-weight: 600; color: #e67e22; min-width: 120px; font-size: 14px; text-align: right; }
+        .schedule-actions { display: flex; gap: 8px; }
+        .empty-message { text-align: center; padding: 40px; color: #95a5a6; font-style: italic; }
+        .access-denied { text-align: center; padding: 50px; color: #e74c3c; }
+        hr { margin: 25px 0; }
+        .teacher-subject-badge { display: inline-block; background: #ecf0f1; padding: 4px 10px; border-radius: 20px; margin: 2px 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+    function escapeHtml(str) {
+        if (!str) return "-";
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Функция для форматирования времени из datetime строки
+    function formatTimeFromDatetime(datetime) {
+        if (!datetime) return "";
+        let date = new Date(datetime);
+        if (isNaN(date)) return "";
+        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    const USERS = [
+        { id: 1, login: "admin", password: "admin123", role: "admin", name: "Администратор", group: null, teacherLogin: null },
+        { id: 2, login: "ivanov", password: "pass123", role: "teacher", name: "Иванов И.И.", group: null, teacherLogin: "ivanov" },
+        { id: 3, login: "petrova", password: "pass123", role: "teacher", name: "Петрова П.П.", group: null, teacherLogin: "petrova" },
+        { id: 4, login: "sidorov", password: "pass123", role: "teacher", name: "Сидоров С.С.", group: null, teacherLogin: "sidorov" },
+        { id: 5, login: "student_ivt31", password: "stud123", role: "student", name: "Студент ИВТ-31", group: "ИВТ-31", teacherLogin: null },
+        { id: 6, login: "student_ivt32", password: "stud123", role: "student", name: "Студент ИВТ-32", group: "ИВТ-32", teacherLogin: null },
+        { id: 7, login: "student_pi41", password: "stud123", role: "student", name: "Студент ПИ-41", group: "ПИ-41", teacherLogin: null }
+    ];
+
+    let users = [...USERS];
+    let groups = [
+        { id: 1, name: "ИВТ-31" },
+        { id: 2, name: "ИВТ-32" },
+        { id: 3, name: "ПИ-41" }
+    ];
+    let subjects = [
+        { id: 1, name: "Java" },
+        { id: 2, name: "Web разработка" },
+        { id: 3, name: "Базы данных" },
+        { id: 4, name: "Высшая математика" },
+        { id: 5, name: "Физика" }
+    ];
+    let teacherSubjects = {
+        "ivanov": ["Java", "Web разработка"],
+        "petrova": ["Базы данных"],
+        "sidorov": ["Высшая математика", "Физика"]
+    };
+    let schedule = [
+        { id: 1, group: "ИВТ-31", subject: "Java", teacher: "ivanov", room: "101", datetime: "2026-05-11T10:00:00" },
+        { id: 2, group: "ИВТ-31", subject: "Web разработка", teacher: "ivanov", room: "102", datetime: "2026-05-12T10:00:00" },
+        { id: 3, group: "ИВТ-31", subject: "Базы данных", teacher: "petrova", room: "201", datetime: "2026-05-13T10:00:00" },
+        { id: 4, group: "ИВТ-31", subject: "Высшая математика", teacher: "sidorov", room: "301", datetime: "2026-05-14T10:00:00" },
+        { id: 5, group: "ИВТ-31", subject: "Физика", teacher: "sidorov", room: "Л-202", datetime: "2026-05-15T10:00:00" },
+        { id: 6, group: "ИВТ-32", subject: "Базы данных", teacher: "petrova", room: "101", datetime: "2026-05-11T10:00:00" },
+        { id: 7, group: "ИВТ-32", subject: "Java", teacher: "ivanov", room: "102", datetime: "2026-05-12T10:00:00" },
+        { id: 8, group: "ИВТ-32", subject: "Высшая математика", teacher: "sidorov", room: "201", datetime: "2026-05-13T10:00:00" },
+        { id: 9, group: "ИВТ-32", subject: "Web разработка", teacher: "ivanov", room: "301", datetime: "2026-05-14T10:00:00" },
+        { id: 10, group: "ИВТ-32", subject: "Физика", teacher: "sidorov", room: "Л-202", datetime: "2026-05-15T10:00:00" },
+        { id: 11, group: "ПИ-41", subject: "Web разработка", teacher: "ivanov", room: "101", datetime: "2026-05-11T10:00:00" },
+        { id: 12, group: "ПИ-41", subject: "Высшая математика", teacher: "sidorov", room: "102", datetime: "2026-05-12T10:00:00" },
+        { id: 13, group: "ПИ-41", subject: "Java", teacher: "ivanov", room: "201", datetime: "2026-05-13T10:00:00" },
+        { id: 14, group: "ПИ-41", subject: "Базы данных", teacher: "petrova", room: "301", datetime: "2026-05-14T10:00:00" }
+    ];
+
+    let currentUser = null;
+    let currentPage = "schedule";
+    let selectedGroup = "ИВТ-31";
+    let selectedDay = 0;
+    const weekDays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+
+    function getTeachers() { return users.filter(u => u.role === "teacher").map(u => ({ name: u.teacherLogin, displayName: u.name })); }
+    function getDayOfWeek(d) { let date = new Date(d); if (isNaN(date)) return -1; let day = date.getDay(); return day === 0 ? 6 : day - 1; }
+    function formatDateOnly(d) { let date = new Date(d); if (isNaN(date)) return d; return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    function getDayNameFromDate(d) { let date = new Date(d); if (isNaN(date)) return ""; return date.toLocaleDateString('ru-RU', { weekday: 'long' }); }
+
+    function saveToLocal() {
+        localStorage.setItem("groups", JSON.stringify(groups));
+        localStorage.setItem("subjects", JSON.stringify(subjects));
+        localStorage.setItem("teacherSubjects", JSON.stringify(teacherSubjects));
+        localStorage.setItem("schedule", JSON.stringify(schedule));
+        let customUsers = users.filter(u => u.id > 7);
+        localStorage.setItem("customUsers", JSON.stringify(customUsers));
+    }
+
+    function loadFromLocal() {
+        let g = localStorage.getItem("groups");
+        let subj = localStorage.getItem("subjects");
+        let ts = localStorage.getItem("teacherSubjects");
+        let sch = localStorage.getItem("schedule");
+        let cu = localStorage.getItem("customUsers");
+        if (g) groups = JSON.parse(g);
+        if (subj) subjects = JSON.parse(subj);
+        if (ts) teacherSubjects = JSON.parse(ts);
+        if (sch) schedule = JSON.parse(sch);
+        if (cu) { let customUsers = JSON.parse(cu); users = [...USERS, ...customUsers]; }
+        else { users = [...USERS]; }
+        users = users.filter(u => u && u.login && u.login.length < 30 && !u.login.includes('adminivanov'));
+    }
+
+    function getGroupNames() { return groups.map(g => g.name).sort(); }
+    function getTeacherSubjects(t) { return teacherSubjects[t] || []; }
+    function canEditSchedule() { return currentUser?.role === "admin"; }
+
+    function getAvailableGroups() {
+        if (currentUser?.role === "admin") return getGroupNames();
+        if (currentUser?.role === "teacher") {
+            let teacherLogin = currentUser.teacherLogin;
+            let teacherLessons = schedule.filter(s => s.teacher === teacherLogin);
+            return [...new Set(teacherLessons.map(l => l.group))].sort();
+        }
+        if (currentUser?.role === "student") return currentUser.group ? [currentUser.group] : [];
+        return [];
+    }
+
+    function getFilteredSchedule() {
+        if (currentUser?.role === "admin") return schedule;
+        if (currentUser?.role === "teacher") return schedule.filter(s => s.teacher === currentUser.teacherLogin);
+        if (currentUser?.role === "student") return schedule.filter(s => s.group === currentUser.group);
+        return [];
+    }
+
+    function renderMain() {
+        let filteredSchedule = getFilteredSchedule();
+        let uniqueGroups = [...new Set(filteredSchedule.map(s => s.group))];
+        return `<div class="page-title">🏠 Главная</div><div class="admin-card"><h3>🧑‍💻 Добро пожаловать, ${currentUser?.name || "Пользователь"}!</h3><p>Ваша роль: <strong>${currentUser?.role === "admin" ? "👑 Администратор" : currentUser?.role === "teacher" ? "👨‍🏫 Преподаватель" : "👨‍🎓 Студент"}</strong></p>${currentUser?.role === "teacher" ? `<p>📚 Вы ведёте предметы: <strong>${getTeacherSubjects(currentUser.teacherLogin).join(", ") || "нет"}</strong></p>` : ""}<br><p><strong>📊 Статистика:</strong></p><ul><li>👥 Доступных групп: ${uniqueGroups.length}</li><li>📅 Ваших занятий: ${filteredSchedule.length}</li></ul></div>`;
+    }
+
+    function renderSchedulePage() {
+        let availableGroups = getAvailableGroups();
+        let filteredSchedule = getFilteredSchedule();
+        if (availableGroups.length === 0) return `<div class="access-denied">⚠️ У вас нет доступа к расписанию</div>`;
+        if (!availableGroups.includes(selectedGroup) && availableGroups.length > 0) selectedGroup = availableGroups[0];
+        let groupLessons = filteredSchedule.filter(s => s.group === selectedGroup);
+        let dayLessons = groupLessons.filter(l => getDayOfWeek(l.datetime) === selectedDay);
+        dayLessons.sort((a,b) => new Date(a.datetime) - new Date(b.datetime));
+        let weekTabs = weekDays.map((day, idx) => `<div class="day-tab ${selectedDay === idx ? 'active' : ''}" data-day="${idx}">${day}</div>`).join('');
+
+        // ОТОБРАЖЕНИЕ ЗАНЯТИЙ С ДАТОЙ И ВРЕМЕНЕМ
+        let scheduleHtml = dayLessons.length === 0 ? `<div class="empty-message">📭 В ${weekDays[selectedDay]} нет занятий</div>` : dayLessons.map(lesson => {
+            let actions = canEditSchedule() ? `<div class="schedule-actions"><button class="inline-btn btn-edit" onclick="editScheduleItem(${lesson.id})">✏️</button><button class="inline-btn btn-delete" onclick="deleteScheduleItem(${lesson.id})">🗑</button></div>` : '';
+            let displayDate = formatDateOnly(lesson.datetime);
+            let displayTime = formatTimeFromDatetime(lesson.datetime);
+            return `<div class="schedule-item">
+                        <div class="schedule-info">
+                            <div class="schedule-subject">📖 ${lesson.subject}</div>
+                            <div class="schedule-details">
+                                <span>👨‍🏫 ${lesson.teacher}</span>
+                                <span>🏠 Ауд. ${lesson.room}</span>
+                            </div>
+                            <div class="schedule-time">🕐 ${displayTime}</div>
+                        </div>
+                        <div class="schedule-date">
+                            📅 ${displayDate}<br>
+                            <small>${getDayNameFromDate(lesson.datetime)}</small>
+                        </div>
+                        ${actions}
+                    </div>`;
+        }).join('');
+
+        let addForm = canEditSchedule() ? `<hr><h3 style="margin-bottom: 15px;">➕ Добавить занятие на ${weekDays[selectedDay]}</h3><div class="form-row"><select id="newSubject"><option value="">Выберите предмет</option>${subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}</select><select id="newTeacher"><option value="">Выберите преподавателя</option>${getTeachers().map(t => `<option value="${t.name}">${t.displayName}</option>`).join('')}</select><input type="text" id="newRoom" placeholder="Аудитория" value="101"><input type="time" id="newTime" value="10:00"><button class="btn-add" onclick="addScheduleItem()">➕ Добавить на ${weekDays[selectedDay]}</button></div>` : '';
+        return `<div class="page-title">📅 Расписание</div><div class="week-card"><div class="group-selector"><label>🎓 Выберите группу:</label><select id="groupSelectSchedule">${availableGroups.map(g => `<option value="${g}" ${selectedGroup === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div class="week-tabs" id="weekTabs">${weekTabs}</div><div id="scheduleList">${scheduleHtml}</div>${addForm}</div>`;
+    }
+
+    function renderAdminPage() {
+        if (currentUser?.role !== "admin") return `<div class="access-denied">⛔️ Доступ запрещён. Только для администратора.</div>`;
+        let teachersList = getTeachers();
+
+        let groupsHtml = `<div class="admin-card"><h3>👥 Управление группами</h3><div class="form-row"><input type="text" id="groupName" placeholder="Название группы (например: ИВТ-33)"><button class="btn-add" onclick="addGroup()">➕ Добавить группу</button></div><table class="data-table"><thead><tr><th>ID</th><th>Название</th><th>Действия</th></tr></thead><tbody>${groups.map(g => `<tr><td>${g.id}</td><td>${escapeHtml(g.name)}</td><td><button class="inline-btn btn-edit" onclick="editGroup(${g.id})">✏️ Редактировать</button><button class="inline-btn btn-delete" onclick="deleteGroup(${g.id})">🗑 Удалить</button></td></tr>`).join('')}</tbody></table></div>`;
+
+        let teacherSubjectsHtml = `<div class="admin-card"><h3>📚 Назначение предметов преподавателям</h3><div class="form-row"><select id="teacherSelect"><option value="">Выберите преподавателя</option>${teachersList.map(t => `<option value="${t.name}">${escapeHtml(t.displayName)}</option>`).join('')}</select><select id="subjectSelect"><option value="">Выберите предмет</option>${subjects.map(s => `<option value="${s.name}">${escapeHtml(s.name)}</option>`).join('')}</select><button class="btn-add" onclick="addTeacherSubject()">➕ Назначить</button></div><table class="data-table"><thead><tr><th>👨‍🏫 Преподаватель</th><th>📖 Предметы</th><th>⚙️ Действия</th></tr></thead><tbody>${teachersList.map(t => { let subjectsList = teacherSubjects[t.name] || []; return `<tr><td>${escapeHtml(t.displayName)}</td><td>${subjectsList.map(s => `<span class="teacher-subject-badge">${escapeHtml(s)}</span>`).join("") || "—"}</td><td>${subjectsList.map(s => `<button class="inline-btn btn-delete" onclick="removeTeacherSubject('${t.name}', '${s}')">🗑 ${escapeHtml(s)}</button>`).join('') || "—"}</td></tr>`; }).join('')}</tbody></table></div>`;
+
+        let subjectsHtml = `<div class="admin-card"><h3>📖 Справочник предметов</h3><div class="form-row"><input type="text" id="subjectName" placeholder="Название предмета (например: Python)"><button class="btn-add" onclick="addSubject()">➕ Добавить предмет</button></div><table class="data-table"><thead><tr><th>ID</th><th>Название</th><th>Действия</th></tr></thead><tbody>${subjects.map(s => `<tr><td>${s.id}</td><td>${escapeHtml(s.name)}</td><td><button class="inline-btn btn-edit" onclick="editSubject(${s.id})">✏️ Редактировать</button><button class="inline-btn btn-delete" onclick="deleteSubject(${s.id})">🗑 Удалить</button></td></tr>`).join('')}</tbody></table></div>`;
+
+        let usersHtml = `<div class="admin-card"><h3>👤 Управление пользователями</h3><div class="form-row"><input type="text" id="userLogin" placeholder="Логин"><input type="password" id="userPassword" placeholder="Пароль"><select id="userRole"><option value="admin">👑 Администратор</option><option value="teacher">👨‍🏫 Преподаватель</option><option value="student">👨‍🎓 Студент</option></select><input type="text" id="userName" placeholder="Полное имя"><input type="text" id="userGroup" placeholder="Группа (для студента)"><button class="btn-add" onclick="addUser()">➕ Добавить пользователя</button></div><table class="data-table"><thead><tr><th>🔑 Логин</th><th>🎭 Роль</th><th>👤 Имя</th><th>🏛 Группа</th><th>🛠 Действия</th></tr></thead><tbody>${users.filter(u => u && u.login && typeof u.login === 'string' && u.login.length < 30 && !u.login.includes('adminivanov')).map(u => { let roleText = u.role === "admin" ? "👑 Администратор" : (u.role === "teacher" ? "👨‍🏫 Преподаватель" : "👨‍🎓 Студент"); let extraInfo = u.role === "student" ? (u.group || "-") : (u.role === "teacher" ? u.teacherLogin : "-"); return `<tr><td>${escapeHtml(u.login)}</td><td>${roleText}</td><td>${escapeHtml(u.name || "-")}</td><td>${escapeHtml(extraInfo)}</td><td><button class="inline-btn btn-delete" onclick="deleteUser(${u.id})">🗑 Удалить</button></td></tr>`; }).join('')}</tbody></table></div>`;
+
+        return `<div class="page-title">⚙️ Панель управления</div>${groupsHtml}${teacherSubjectsHtml}${subjectsHtml}${usersHtml}`;
+    }
+
+    window.addGroup = function() {
+        let name = document.getElementById("groupName")?.value.trim();
+        if (!name) { alert("Введите название группы!"); return; }
+        let newId = Math.max(...groups.map(g => g.id), 0) + 1;
+        groups.push({ id: newId, name: name });
+        saveToLocal();
+        alert("✅ Группа добавлена!");
+        document.getElementById("groupName").value = "";
+        renderApp();
+    };
+    window.editGroup = function(id) {
+        let group = groups.find(g => g.id === id);
+        let newName = prompt("Новое название:", group.name);
+        if (newName && newName.trim()) { group.name = newName; saveToLocal(); renderApp(); alert("✅ Группа изменена!"); }
+    };
+    window.deleteGroup = function(id) {
+        if (confirm("Удалить группу?")) { groups = groups.filter(g => g.id !== id); saveToLocal(); renderApp(); alert("✅ Группа удалена!"); }
+    };
+    window.addTeacherSubject = function() {
+        let teacherName = document.getElementById("teacherSelect")?.value;
+        let subjectName = document.getElementById("subjectSelect")?.value;
+        if (!teacherName || !subjectName) { alert("Выберите преподавателя и предмет!"); return; }
+        if (!teacherSubjects[teacherName]) teacherSubjects[teacherName] = [];
+        if (teacherSubjects[teacherName].includes(subjectName)) { alert("Предмет уже назначен!"); return; }
+        teacherSubjects[teacherName].push(subjectName);
+        saveToLocal(); renderApp();
+        alert("✅ Предмет назначен преподавателю!");
+    };
+    window.removeTeacherSubject = function(teacherName, subjectName) {
+        if (confirm(`Удалить предмет "${subjectName}"?`)) {
+            teacherSubjects[teacherName] = teacherSubjects[teacherName].filter(s => s !== subjectName);
+            saveToLocal(); renderApp();
+            alert("✅ Предмет отвязан от преподавателя!");
+        }
+    };
+    window.addSubject = function() {
+        let name = document.getElementById("subjectName")?.value.trim();
+        if (!name) { alert("Введите название"); return; }
+        let newId = Math.max(...subjects.map(s => s.id), 0) + 1;
+        subjects.push({ id: newId, name: name });
+        saveToLocal();
+        alert("✅ Предмет добавлен!");
+        document.getElementById("subjectName").value = "";
+        renderApp();
+    };
+    window.editSubject = function(id) {
+        let subject = subjects.find(s => s.id === id);
+        let newName = prompt("Новое название:", subject.name);
+        if (newName) { subject.name = newName; saveToLocal(); renderApp(); alert("✅ Предмет изменён!"); }
+    };
+    window.deleteSubject = function(id) {
+        if (confirm("Удалить предмет?")) { subjects = subjects.filter(s => s.id !== id); saveToLocal(); renderApp(); alert("✅ Предмет удалён!"); }
+    };
+    window.addUser = function() {
+        let login = document.getElementById("userLogin")?.value.trim();
+        let password = document.getElementById("userPassword")?.value.trim();
+        let role = document.getElementById("userRole")?.value;
+        let name = document.getElementById("userName")?.value.trim();
+        let group = document.getElementById("userGroup")?.value.trim();
+        if (!login || !password || !name) { alert("Заполните логин, пароль и имя!"); return; }
+        if (users.some(u => u.login === login)) { alert("Пользователь уже существует!"); return; }
+        let newId = Math.max(...users.map(u => u.id), 0) + 1;
+        let newUser = { id: newId, login, password, role, name, group: null, teacherLogin: null };
+        if (role === "student") { if (!group) { alert("Укажите группу!"); return; } newUser.group = group; }
+        else if (role === "teacher") { newUser.teacherLogin = login; }
+        users.push(newUser); saveToLocal(); renderApp();
+        alert("✅ Пользователь добавлен!");
+        document.getElementById("userLogin").value = "";
+        document.getElementById("userPassword").value = "";
+        document.getElementById("userName").value = "";
+        document.getElementById("userGroup").value = "";
+    };
+    window.deleteUser = function(id) {
+        if (currentUser?.id === id) { alert("❌ Нельзя удалить себя!"); return; }
+        if (id <= 7) { alert("❌ Нельзя удалить тестового пользователя!"); return; }
+        if (confirm("Удалить пользователя?")) { users = users.filter(u => u.id !== id); saveToLocal(); renderApp(); alert("✅ Пользователь удалён!"); }
+    };
+    window.editScheduleItem = function(id) {
+        let item = schedule.find(s => s.id === id);
+        if (!item) return;
+        let newRoom = prompt("Новая аудитория:", item.room);
+        if (newRoom) {
+            item.room = newRoom;
+            saveToLocal();
+            renderApp();
+            alert("✅ Занятие изменено!");
+        }
+    };
+    window.deleteScheduleItem = function(id) {
+        if (confirm("Удалить занятие?")) { schedule = schedule.filter(s => s.id !== id); saveToLocal(); renderApp(); alert("✅ Занятие удалено!"); }
+    };
+    window.addScheduleItem = function() {
+        let subject = document.getElementById("newSubject")?.value;
+        let teacher = document.getElementById("newTeacher")?.value;
+        let room = document.getElementById("newRoom")?.value;
+        let time = document.getElementById("newTime")?.value;
+
+        if (!subject || !teacher || !room || !time) {
+            alert("Заполните все поля (предмет, преподаватель, аудитория, время)!");
+            return;
+        }
+        if (!selectedGroup) {
+            alert("Выберите группу!");
+            return;
+        }
+
+        let now = new Date();
+        let currentDayOfWeek = now.getDay();
+        let targetDayOfWeek = selectedDay + 1;
+        if (targetDayOfWeek === 7) targetDayOfWeek = 0;
+        let daysToAdd = targetDayOfWeek - currentDayOfWeek;
+        let targetDate = new Date(now);
+        targetDate.setDate(now.getDate() + daysToAdd);
+        let year = targetDate.getFullYear();
+        let month = String(targetDate.getMonth() + 1).padStart(2, '0');
+        let day = String(targetDate.getDate()).padStart(2, '0');
+        let formattedDate = `${year}-${month}-${day}`;
+
+        let newId = Math.max(...schedule.map(s => s.id), 0) + 1;
+        let newLesson = {
+            id: newId,
+            group: selectedGroup,
+            subject: subject,
+            teacher: teacher,
+            room: room,
+            datetime: `${formattedDate}T${time}:00`
+        };
+
+        schedule.push(newLesson);
+        saveToLocal();
+        alert(`✅ Занятие добавлено!\n📖 ${subject}\n👨‍🏫 ${teacher}\n🏠 Ауд. ${room}\n📅 ${formattedDate}\n🕐 ${time}\n📌 День: ${weekDays[selectedDay]}`);
+
+        document.getElementById("newSubject").value = "";
+        document.getElementById("newTeacher").value = "";
+        document.getElementById("newRoom").value = "101";
+        document.getElementById("newTime").value = "10:00";
+
+        renderApp();
+    };
+
+    function renderApp() {
+        let container = document.getElementById("app");
+        if (!currentUser) {
+            container.innerHTML = `<div class="login-container"><div class="login-card"><h1>📚 Учебный центр</h1><p class="subtitle">Вход в систему</p><input type="text" id="loginInput" placeholder="Логин"><input type="password" id="passwordInput" placeholder="Пароль"><button onclick="doLogin()">Войти</button><div id="loginError" class="error-msg"></div><hr><p style="font-size: 12px; color: #7f8c8d;"><strong>📋 Тестовые данные:</strong><br>👑 Администратор: <strong>admin</strong> / admin123<br>👨‍🏫 Иванов: <strong>ivanov</strong> / pass123<br>👨‍🏫 Петрова: <strong>petrova</strong> / pass123<br>👨‍🏫 Сидоров: <strong>sidorov</strong> / pass123<br>👨‍🎓 Студент ИВТ-31: <strong>student_ivt31</strong> / stud123<br>👨‍🎓 Студент ИВТ-32: <strong>student_ivt32</strong> / stud123<br>👨‍🎓 Студент ПИ-41: <strong>student_pi41</strong> / stud123</p></div></div>`;
+            return;
+        }
+        let navButtons = `<button class="nav-btn ${currentPage === 'schedule' ? 'active' : ''}" data-page="schedule">📅 Расписание</button>`;
+        if (currentUser.role === "admin") navButtons += `<button class="nav-btn ${currentPage === 'admin' ? 'active' : ''}" data-page="admin">⚙️ Управление</button>`;
+        let content = currentPage === "schedule" ? renderSchedulePage() : (currentPage === "admin" ? renderAdminPage() : renderMain());
+        container.innerHTML = `<div class="main-layout"><div class="left-panel"><div class="logo">📚 Учебный центр</div><div class="user-info"><div>👤 ${escapeHtml(currentUser.name)}</div><div class="user-role">${currentUser.role === "admin" ? "👑 Администратор" : (currentUser.role === "teacher" ? "👨‍🏫 Преподаватель" : "👨‍🎓 Студент")}</div>${currentUser.role === "teacher" ? `<div class="user-role">📖 ${getTeacherSubjects(currentUser.teacherLogin).join(", ")}</div>` : ""}</div>${navButtons}<button class="logout-btn" onclick="logout()">🚪 Выйти</button></div><div class="right-panel">${content}</div></div>`;
+        document.querySelectorAll(".nav-btn").forEach(btn => { btn.addEventListener("click", (e) => { currentPage = btn.dataset.page; renderApp(); }); });
+        if (currentPage === "schedule") {
+            let groupSelect = document.getElementById("groupSelectSchedule");
+            if (groupSelect) groupSelect.onchange = (e) => { selectedGroup = e.target.value; renderApp(); };
+            setTimeout(() => {
+                document.querySelectorAll(".day-tab").forEach(tab => { tab.onclick = (e) => { selectedDay = parseInt(e.target.dataset.day); renderApp(); }; });
+            }, 100);
+        }
+    }
+
+    window.doLogin = function() {
+        let login = document.getElementById("loginInput").value.trim();
+        let password = document.getElementById("passwordInput").value.trim();
+        let user = users.find(u => u.login === login && u.password === password);
+        if (user) {
+            currentUser = { ...user };
+            currentPage = "schedule";
+            let availableGroups = getAvailableGroups();
+            selectedGroup = availableGroups[0] || "ИВТ-31";
+            selectedDay = 0;
+            renderApp();
+        } else {
+            document.getElementById("loginError").textContent = "Неверный логин или пароль!";
+        }
+    };
+    window.logout = function() { currentUser = null; renderApp(); };
+
+    loadFromLocal();
+    renderApp();
+</script>
+</body>
+</html>
