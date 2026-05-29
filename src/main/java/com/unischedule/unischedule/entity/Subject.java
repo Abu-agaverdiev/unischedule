@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "subjects")
@@ -16,7 +18,7 @@ public class Subject {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true, nullable = false)
     private String name;
 
     private String description;
@@ -26,4 +28,8 @@ public class Subject {
     private User teacher;
 
     private Integer credits;
+
+    // Связь: один предмет может быть во многих занятиях
+    @OneToMany(mappedBy = "subject")
+    private List<ScheduleItem> scheduleItems = new ArrayList<>();
 }

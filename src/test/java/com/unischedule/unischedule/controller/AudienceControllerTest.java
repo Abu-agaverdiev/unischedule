@@ -25,10 +25,19 @@ class AudienceControllerTest {
 
     @Test
     void testGetAllAudiences() {
-        Audience a1 = new Audience(1L, "101", 30, "Главный");
-        Audience a2 = new Audience(2L, "102", 40, "Главный");
-        List<Audience> audiences = Arrays.asList(a1, a2);
+        Audience a1 = new Audience();
+        a1.setId(1L);
+        a1.setNumber("101");
+        a1.setCapacity(30);
+        a1.setBuilding("Главный");
 
+        Audience a2 = new Audience();
+        a2.setId(2L);
+        a2.setNumber("102");
+        a2.setCapacity(40);
+        a2.setBuilding("Главный");
+
+        List<Audience> audiences = Arrays.asList(a1, a2);
         when(audienceRepository.findAll()).thenReturn(audiences);
 
         List<Audience> result = audienceController.getAll();
@@ -49,8 +58,16 @@ class AudienceControllerTest {
 
     @Test
     void testCreateAudience() {
-        Audience newAudience = new Audience(null, "101", 30, "Главный");
-        Audience savedAudience = new Audience(1L, "101", 30, "Главный");
+        Audience newAudience = new Audience();
+        newAudience.setNumber("101");
+        newAudience.setCapacity(30);
+        newAudience.setBuilding("Главный");
+
+        Audience savedAudience = new Audience();
+        savedAudience.setId(1L);
+        savedAudience.setNumber("101");
+        savedAudience.setCapacity(30);
+        savedAudience.setBuilding("Главный");
 
         when(audienceRepository.save(any(Audience.class))).thenReturn(savedAudience);
 

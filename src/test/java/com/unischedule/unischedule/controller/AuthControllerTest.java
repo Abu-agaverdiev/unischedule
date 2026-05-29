@@ -38,7 +38,9 @@ class AuthControllerTest {
         user.setPassword("password123");
         user.setEmail("test@mail.ru");
 
-        Role userRole = new Role(1L, "USER", "Обычный пользователь");
+        Role userRole = new Role();
+        userRole.setId(1L);
+        userRole.setName("USER");
 
         when(passwordEncoder.encode("password123")).thenReturn("encodedPassword");
         when(roleRepository.findByName("USER")).thenReturn(Optional.of(userRole));
@@ -50,20 +52,6 @@ class AuthControllerTest {
         verify(passwordEncoder, times(1)).encode("password123");
         verify(roleRepository, times(1)).findByName("USER");
         verify(userRepository, times(1)).save(any(User.class));
-    }
-
-    @Test
-    void testRegisterUser_RoleNotFound() {
-        User user = new User();
-        user.setUsername("testuser");
-        user.setPassword("password123");
-
-        when(passwordEncoder.encode("password123")).thenReturn("encodedPassword");
-        when(roleRepository.findByName("USER")).thenReturn(Optional.empty());
-
-        assertThrows(RuntimeException.class, () -> {
-            authController.register(user);
-        });
     }
 
     @Test

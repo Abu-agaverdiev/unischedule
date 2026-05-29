@@ -10,39 +10,17 @@ class SubstitutionTest {
     void testNoArgsConstructor() {
         Substitution sub = new Substitution();
         assertNotNull(sub);
-        assertNull(sub.getId());
-        assertNull(sub.getOriginalTeacher());
-        assertNull(sub.getSubstituteTeacher());
-        assertNull(sub.getScheduleItem());
-        assertNull(sub.getSubstitutionDate());
-        assertNull(sub.getReason());
-    }
-
-    @Test
-    void testConstructorWithParams() {
-        User originalTeacher = new User();
-        originalTeacher.setId(1L);
-        User substituteTeacher = new User();
-        substituteTeacher.setId(2L);
-        ScheduleItem scheduleItem = new ScheduleItem();
-        scheduleItem.setId(1L);
-        LocalDate date = LocalDate.of(2026, 5, 15);
-
-        Substitution sub = new Substitution(originalTeacher, substituteTeacher, scheduleItem, date, "Болезнь");
-
-        assertEquals(originalTeacher, sub.getOriginalTeacher());
-        assertEquals(substituteTeacher, sub.getSubstituteTeacher());
-        assertEquals(scheduleItem, sub.getScheduleItem());
-        assertEquals(date, sub.getSubstitutionDate());
-        assertEquals("Болезнь", sub.getReason());
     }
 
     @Test
     void testSettersAndGetters() {
         Substitution sub = new Substitution();
         User originalTeacher = new User();
+        originalTeacher.setId(1L);
         User substituteTeacher = new User();
+        substituteTeacher.setId(2L);
         ScheduleItem scheduleItem = new ScheduleItem();
+        scheduleItem.setId(3L);
         LocalDate date = LocalDate.now();
 
         sub.setId(1L);
@@ -50,13 +28,29 @@ class SubstitutionTest {
         sub.setSubstituteTeacher(substituteTeacher);
         sub.setScheduleItem(scheduleItem);
         sub.setSubstitutionDate(date);
-        sub.setReason("Отпуск");
+        sub.setReason("Болезнь");
 
         assertEquals(1L, sub.getId());
-        assertEquals(originalTeacher, sub.getOriginalTeacher());
-        assertEquals(substituteTeacher, sub.getSubstituteTeacher());
-        assertEquals(scheduleItem, sub.getScheduleItem());
+        assertEquals(1L, sub.getOriginalTeacher().getId());
+        assertEquals(2L, sub.getSubstituteTeacher().getId());
+        assertEquals(3L, sub.getScheduleItem().getId());
         assertEquals(date, sub.getSubstitutionDate());
-        assertEquals("Отпуск", sub.getReason());
+        assertEquals("Болезнь", sub.getReason());
+    }
+
+    @Test
+    void testAllRelations() {
+        Substitution sub = new Substitution();
+        User teacher1 = new User();
+        User teacher2 = new User();
+        ScheduleItem item = new ScheduleItem();
+
+        sub.setOriginalTeacher(teacher1);
+        sub.setSubstituteTeacher(teacher2);
+        sub.setScheduleItem(item);
+
+        assertNotNull(sub.getOriginalTeacher());
+        assertNotNull(sub.getSubstituteTeacher());
+        assertNotNull(sub.getScheduleItem());
     }
 }

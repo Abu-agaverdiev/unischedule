@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "audiences")
@@ -21,4 +23,8 @@ public class Audience {
 
     private Integer capacity;
     private String building;
+
+    // Связь: одна аудитория может использоваться во многих занятиях
+    @OneToMany(mappedBy = "audience")
+    private List<ScheduleItem> scheduleItems = new ArrayList<>();
 }

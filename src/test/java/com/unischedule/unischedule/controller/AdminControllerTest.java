@@ -40,8 +40,16 @@ class AdminControllerTest {
     // ==================== ГРУППЫ ====================
     @Test
     void testGetAllGroups() {
-        Group g1 = new Group(1L, "ИВТ-31", "ФИТ", 2026);
-        Group g2 = new Group(2L, "ИВТ-32", "ФИТ", 2025);
+        Group g1 = new Group();
+        g1.setId(1L);
+        g1.setName("ИВТ-31");
+        g1.setYear(2026);
+
+        Group g2 = new Group();
+        g2.setId(2L);
+        g2.setName("ИВТ-32");
+        g2.setYear(2025);
+
         when(groupRepository.findAll()).thenReturn(Arrays.asList(g1, g2));
 
         List<Group> result = adminController.getAllGroups();
@@ -52,8 +60,14 @@ class AdminControllerTest {
 
     @Test
     void testCreateGroup() {
-        Group newGroup = new Group(null, "ПИ-41", "ФИТ", 2026);
-        Group savedGroup = new Group(3L, "ПИ-41", "ФИТ", 2026);
+        Group newGroup = new Group();
+        newGroup.setName("ПИ-41");
+        newGroup.setYear(2026);
+
+        Group savedGroup = new Group();
+        savedGroup.setId(3L);
+        savedGroup.setName("ПИ-41");
+
         when(groupRepository.save(any(Group.class))).thenReturn(savedGroup);
 
         Group result = adminController.createGroup(newGroup);
@@ -75,8 +89,16 @@ class AdminControllerTest {
     // ==================== ПРЕДМЕТЫ ====================
     @Test
     void testGetAllSubjects() {
-        Subject s1 = new Subject(1L, "Java", null, null, 5);
-        Subject s2 = new Subject(2L, "Python", null, null, 4);
+        Subject s1 = new Subject();
+        s1.setId(1L);
+        s1.setName("Java");
+        s1.setCredits(5);
+
+        Subject s2 = new Subject();
+        s2.setId(2L);
+        s2.setName("Python");
+        s2.setCredits(4);
+
         when(subjectRepository.findAll()).thenReturn(Arrays.asList(s1, s2));
 
         List<Subject> result = adminController.getAllSubjects();
@@ -87,8 +109,14 @@ class AdminControllerTest {
 
     @Test
     void testCreateSubject() {
-        Subject newSubject = new Subject(null, "Java", null, null, 5);
-        Subject savedSubject = new Subject(1L, "Java", null, null, 5);
+        Subject newSubject = new Subject();
+        newSubject.setName("Java");
+        newSubject.setCredits(5);
+
+        Subject savedSubject = new Subject();
+        savedSubject.setId(1L);
+        savedSubject.setName("Java");
+
         when(subjectRepository.save(any(Subject.class))).thenReturn(savedSubject);
 
         Subject result = adminController.createSubject(newSubject);
@@ -110,8 +138,18 @@ class AdminControllerTest {
     // ==================== АУДИТОРИИ ====================
     @Test
     void testGetAllAudiences() {
-        Audience a1 = new Audience(1L, "101", 30, "Главный");
-        Audience a2 = new Audience(2L, "102", 40, "Главный");
+        Audience a1 = new Audience();
+        a1.setId(1L);
+        a1.setNumber("101");
+        a1.setCapacity(30);
+        a1.setBuilding("Главный");
+
+        Audience a2 = new Audience();
+        a2.setId(2L);
+        a2.setNumber("102");
+        a2.setCapacity(40);
+        a2.setBuilding("Главный");
+
         when(audienceRepository.findAll()).thenReturn(Arrays.asList(a1, a2));
 
         List<Audience> result = adminController.getAllAudiences();
@@ -122,8 +160,17 @@ class AdminControllerTest {
 
     @Test
     void testCreateAudience() {
-        Audience newAudience = new Audience(null, "101", 30, "Главный");
-        Audience savedAudience = new Audience(1L, "101", 30, "Главный");
+        Audience newAudience = new Audience();
+        newAudience.setNumber("101");
+        newAudience.setCapacity(30);
+        newAudience.setBuilding("Главный");
+
+        Audience savedAudience = new Audience();
+        savedAudience.setId(1L);
+        savedAudience.setNumber("101");
+        savedAudience.setCapacity(30);
+        savedAudience.setBuilding("Главный");
+
         when(audienceRepository.save(any(Audience.class))).thenReturn(savedAudience);
 
         Audience result = adminController.createAudience(newAudience);
@@ -148,9 +195,11 @@ class AdminControllerTest {
         User u1 = new User();
         u1.setId(1L);
         u1.setUsername("admin");
+
         User u2 = new User();
         u2.setId(2L);
         u2.setUsername("user");
+
         when(userRepository.findAll()).thenReturn(Arrays.asList(u1, u2));
 
         List<User> result = adminController.getAllUsers();
@@ -166,7 +215,10 @@ class AdminControllerTest {
         student.setPassword("pass123");
         student.setEmail("student@mail.ru");
 
-        Role userRole = new Role(1L, "USER", "Пользователь");
+        Role userRole = new Role();
+        userRole.setId(1L);
+        userRole.setName("USER");
+
         when(passwordEncoder.encode("pass123")).thenReturn("encodedPass");
         when(roleRepository.findByName("USER")).thenReturn(Optional.of(userRole));
         when(userRepository.save(any(User.class))).thenReturn(student);
@@ -186,8 +238,14 @@ class AdminControllerTest {
         teacher.setPassword("pass123");
         teacher.setEmail("teacher@mail.ru");
 
-        Role teacherRole = new Role(2L, "TEACHER", "Преподаватель");
-        Role userRole = new Role(1L, "USER", "Пользователь");
+        Role teacherRole = new Role();
+        teacherRole.setId(2L);
+        teacherRole.setName("TEACHER");
+
+        Role userRole = new Role();
+        userRole.setId(1L);
+        userRole.setName("USER");
+
         when(passwordEncoder.encode("pass123")).thenReturn("encodedPass");
         when(roleRepository.findByName("TEACHER")).thenReturn(Optional.of(teacherRole));
         when(roleRepository.findByName("USER")).thenReturn(Optional.of(userRole));
@@ -217,8 +275,10 @@ class AdminControllerTest {
     void testGetAllSchedule() {
         ScheduleItem item1 = new ScheduleItem();
         item1.setId(1L);
+
         ScheduleItem item2 = new ScheduleItem();
         item2.setId(2L);
+
         when(scheduleRepository.findAll()).thenReturn(Arrays.asList(item1, item2));
 
         List<ScheduleItem> result = adminController.getAllSchedule();

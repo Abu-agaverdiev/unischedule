@@ -10,7 +10,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -26,10 +25,15 @@ class RoleControllerTest {
 
     @Test
     void testGetAllRoles() {
-        Role role1 = new Role(1L, "ADMIN", "Администратор");
-        Role role2 = new Role(2L, "USER", "Пользователь");
-        List<Role> roles = Arrays.asList(role1, role2);
+        Role role1 = new Role();
+        role1.setId(1L);
+        role1.setName("ADMIN");
 
+        Role role2 = new Role();
+        role2.setId(2L);
+        role2.setName("USER");
+
+        List<Role> roles = Arrays.asList(role1, role2);
         when(roleRepository.findAll()).thenReturn(roles);
 
         List<Role> result = roleController.getAll();

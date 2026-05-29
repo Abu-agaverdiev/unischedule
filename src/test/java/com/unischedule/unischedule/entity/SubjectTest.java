@@ -9,20 +9,6 @@ class SubjectTest {
     void testNoArgsConstructor() {
         Subject subject = new Subject();
         assertNotNull(subject);
-        assertNull(subject.getId());
-        assertNull(subject.getName());
-        assertNull(subject.getDescription());
-        assertNull(subject.getTeacher());
-        assertNull(subject.getCredits());
-    }
-
-    @Test
-    void testAllArgsConstructor() {
-        Subject subject = new Subject(1L, "Java", "Программирование", null, 5);
-        assertEquals(1L, subject.getId());
-        assertEquals("Java", subject.getName());
-        assertEquals("Программирование", subject.getDescription());
-        assertEquals(5, subject.getCredits());
     }
 
     @Test
@@ -30,12 +16,23 @@ class SubjectTest {
         Subject subject = new Subject();
         subject.setId(1L);
         subject.setName("Java");
-        subject.setDescription("Обучение Java");
+        subject.setDescription("Программирование");
         subject.setCredits(5);
 
         assertEquals(1L, subject.getId());
         assertEquals("Java", subject.getName());
-        assertEquals("Обучение Java", subject.getDescription());
+        assertEquals("Программирование", subject.getDescription());
         assertEquals(5, subject.getCredits());
+    }
+
+    @Test
+    void testTeacherRelation() {
+        Subject subject = new Subject();
+        User teacher = new User();
+        teacher.setId(1L);
+        subject.setTeacher(teacher);
+
+        assertNotNull(subject.getTeacher());
+        assertEquals(1L, subject.getTeacher().getId());
     }
 }

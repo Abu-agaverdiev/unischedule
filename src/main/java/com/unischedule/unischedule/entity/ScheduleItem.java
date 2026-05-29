@@ -40,8 +40,6 @@ public class ScheduleItem {
     private LocalTime endTime;
 
     private String type;
-
     private String dayOfWeek;
-
     private String room;
 }

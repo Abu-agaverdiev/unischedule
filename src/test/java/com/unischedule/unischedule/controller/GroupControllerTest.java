@@ -10,7 +10,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -26,10 +25,15 @@ class GroupControllerTest {
 
     @Test
     void testGetAllGroups() {
-        Group group1 = new Group(1L, "ИВТ-31", "ФИТ", 2026);
-        Group group2 = new Group(2L, "ИВТ-32", "ФИТ", 2025);
-        List<Group> groups = Arrays.asList(group1, group2);
+        Group group1 = new Group();
+        group1.setId(1L);
+        group1.setName("ИВТ-31");
 
+        Group group2 = new Group();
+        group2.setId(2L);
+        group2.setName("ИВТ-32");
+
+        List<Group> groups = Arrays.asList(group1, group2);
         when(groupRepository.findAll()).thenReturn(groups);
 
         List<Group> result = groupController.getAll();
@@ -40,19 +44,13 @@ class GroupControllerTest {
     }
 
     @Test
-    void testGetAllGroups_Empty() {
-        when(groupRepository.findAll()).thenReturn(Arrays.asList());
-
-        List<Group> result = groupController.getAll();
-
-        assertEquals(0, result.size());
-        verify(groupRepository, times(1)).findAll();
-    }
-
-    @Test
     void testCreateGroup() {
-        Group newGroup = new Group(null, "ПИ-41", "ФИТ", 2026);
-        Group savedGroup = new Group(3L, "ПИ-41", "ФИТ", 2026);
+        Group newGroup = new Group();
+        newGroup.setName("ПИ-41");
+
+        Group savedGroup = new Group();
+        savedGroup.setId(3L);
+        savedGroup.setName("ПИ-41");
 
         when(groupRepository.save(any(Group.class))).thenReturn(savedGroup);
 

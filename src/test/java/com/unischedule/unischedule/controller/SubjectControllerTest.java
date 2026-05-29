@@ -25,10 +25,15 @@ class SubjectControllerTest {
 
     @Test
     void testGetAllSubjects() {
-        Subject s1 = new Subject(1L, "Java", null, null, 5);
-        Subject s2 = new Subject(2L, "Python", null, null, 4);
-        List<Subject> subjects = Arrays.asList(s1, s2);
+        Subject s1 = new Subject();
+        s1.setId(1L);
+        s1.setName("Java");
 
+        Subject s2 = new Subject();
+        s2.setId(2L);
+        s2.setName("Python");
+
+        List<Subject> subjects = Arrays.asList(s1, s2);
         when(subjectRepository.findAll()).thenReturn(subjects);
 
         List<Subject> result = subjectController.getAll();
@@ -49,8 +54,12 @@ class SubjectControllerTest {
 
     @Test
     void testCreateSubject() {
-        Subject newSubject = new Subject(null, "Java", null, null, 5);
-        Subject savedSubject = new Subject(1L, "Java", null, null, 5);
+        Subject newSubject = new Subject();
+        newSubject.setName("Java");
+
+        Subject savedSubject = new Subject();
+        savedSubject.setId(1L);
+        savedSubject.setName("Java");
 
         when(subjectRepository.save(any(Subject.class))).thenReturn(savedSubject);
 

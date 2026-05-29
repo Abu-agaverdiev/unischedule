@@ -9,11 +9,18 @@ class GroupTest {
     void testNoArgsConstructor() {
         Group group = new Group();
         assertNotNull(group);
+        assertNull(group.getId());
+        assertNull(group.getName());
     }
 
     @Test
-    void testAllArgsConstructor() {
-        Group group = new Group(1L, "ИВТ-31", "ФИТ", 2026);
+    void testSettersAndGetters() {
+        Group group = new Group();
+        group.setId(1L);
+        group.setName("ИВТ-31");
+        group.setFaculty("ФИТ");
+        group.setYear(2026);
+
         assertEquals(1L, group.getId());
         assertEquals("ИВТ-31", group.getName());
         assertEquals("ФИТ", group.getFaculty());
@@ -21,16 +28,14 @@ class GroupTest {
     }
 
     @Test
-    void testSettersAndGetters() {
+    void testStudentsListNotNull() {
         Group group = new Group();
-        group.setId(2L);
-        group.setName("ИВТ-32");
-        group.setFaculty("ФИТ");
-        group.setYear(2025);
+        assertNotNull(group.getStudents());
+    }
 
-        assertEquals(2L, group.getId());
-        assertEquals("ИВТ-32", group.getName());
-        assertEquals("ФИТ", group.getFaculty());
-        assertEquals(2025, group.getYear());
+    @Test
+    void testScheduleItemsListNotNull() {
+        Group group = new Group();
+        assertNotNull(group.getScheduleItems());
     }
 }

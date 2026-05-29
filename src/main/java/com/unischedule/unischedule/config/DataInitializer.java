@@ -7,6 +7,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalTime;
+
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -28,11 +30,23 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // ===== РОЛИ =====
+        // ===== РОЛИ (СОЗДАЁМ БЕЗ СПИСКА USERS) =====
         if (roleRepository.count() == 0) {
-            roleRepository.save(new Role(null, "ADMIN", "Администратор"));
-            roleRepository.save(new Role(null, "TEACHER", "Преподаватель"));
-            roleRepository.save(new Role(null, "STUDENT", "Студент"));
+            Role adminRole = new Role();
+            adminRole.setName("ADMIN");
+            adminRole.setDescription("Администратор");
+            roleRepository.save(adminRole);
+
+            Role teacherRole = new Role();
+            teacherRole.setName("TEACHER");
+            teacherRole.setDescription("Преподаватель");
+            roleRepository.save(teacherRole);
+
+            Role studentRole = new Role();
+            studentRole.setName("STUDENT");
+            studentRole.setDescription("Студент");
+            roleRepository.save(studentRole);
+
             System.out.println("✅ Роли созданы");
         }
 
@@ -44,11 +58,16 @@ public class DataInitializer implements CommandLineRunner {
             admin.setEmail("admin@mail.ru");
             admin.setFirstName("Админ");
             admin.setLastName("Админов");
+            // Добавляем роль администратору
+            Role adminRole = roleRepository.findByName("ADMIN").orElse(null);
+            if (adminRole != null) {
+                admin.getRoles().add(adminRole);
+            }
             userRepository.save(admin);
             System.out.println("✅ Администратор создан");
         }
 
-        // ===== ГРУППЫ (ИСПРАВЛЕНО ДЛЯ H2) =====
+        // ===== ГРУППЫ =====
         if (groupRepository.count() == 0) {
             Group group1 = new Group();
             group1.setName("ИВТ-31");
@@ -137,69 +156,85 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         // ===== ПРЕПОДАВАТЕЛИ =====
-        if (userRepository.findByUsername("ivanov").isEmpty()) {
+        Role teacherRole = roleRepository.findByName("TEACHER").orElse(null);
+
+        if (userRepository.findByUsername("ivanov").isEmpty() && teacherRole != null) {
             User ivanov = new User();
             ivanov.setUsername("ivanov");
             ivanov.setPassword(passwordEncoder.encode("pass123"));
             ivanov.setEmail("ivanov@mail.ru");
             ivanov.setFirstName("Иван");
             ivanov.setLastName("Иванов");
+            ivanov.getRoles().add(teacherRole);
             userRepository.save(ivanov);
             System.out.println("✅ Преподаватель Иванов создан");
         }
 
-        if (userRepository.findByUsername("petrova").isEmpty()) {
+        if (userRepository.findByUsername("petrova").isEmpty() && teacherRole != null) {
             User petrova = new User();
             petrova.setUsername("petrova");
             petrova.setPassword(passwordEncoder.encode("pass123"));
             petrova.setEmail("petrova@mail.ru");
             petrova.setFirstName("Петр");
             petrova.setLastName("Петров");
+            petrova.getRoles().add(teacherRole);
             userRepository.save(petrova);
             System.out.println("✅ Преподаватель Петрова создан");
         }
 
-        if (userRepository.findByUsername("sidorov").isEmpty()) {
+        if (userRepository.findByUsername("sidorov").isEmpty() && teacherRole != null) {
             User sidorov = new User();
             sidorov.setUsername("sidorov");
             sidorov.setPassword(passwordEncoder.encode("pass123"));
             sidorov.setEmail("sidorov@mail.ru");
             sidorov.setFirstName("Сидор");
             sidorov.setLastName("Сидоров");
+            sidorov.getRoles().add(teacherRole);
             userRepository.save(sidorov);
             System.out.println("✅ Преподаватель Сидоров создан");
         }
 
         // ===== СТУДЕНТЫ =====
-        if (userRepository.findByUsername("student_ivt31").isEmpty()) {
+        Role studentRole = roleRepository.findByName("STUDENT").orElse(null);
+        Group groupIvt31 = groupRepository.findByName("ИВТ-31").orElse(null);
+        Group groupIvt32 = groupRepository.findByName("ИВТ-32").orElse(null);
+        Group groupPi41 = groupRepository.findByName("ПИ-41").orElse(null);
+
+        if (userRepository.findByUsername("student_ivt31").isEmpty() && studentRole != null && groupIvt31 != null) {
             User student1 = new User();
             student1.setUsername("student_ivt31");
             student1.setPassword(passwordEncoder.encode("stud123"));
             student1.setEmail("student31@mail.ru");
             student1.setFirstName("Студент");
             student1.setLastName("ИВТ-31");
+            student1.getRoles().add(studentRole);
+            student1.setGroup(groupIvt31);
             userRepository.save(student1);
             System.out.println("✅ Студент ИВТ-31 создан");
         }
 
-        if (userRepository.findByUsername("student_ivt32").isEmpty()) {
+        if (userRepository.findByUsername("student_ivt32").isEmpty() && studentRole != null && groupIvt32 != null) {
             User student2 = new User();
             student2.setUsername("student_ivt32");
             student2.setPassword(passwordEncoder.encode("stud123"));
             student2.setEmail("student32@mail.ru");
             student2.setFirstName("Студент");
             student2.setLastName("ИВТ-32");
+            student2.getRoles().add(studentRole);
+            student2.setGroup(groupIvt32);
             userRepository.save(student2);
             System.out.println("✅ Студент ИВТ-32 создан");
         }
 
-        if (userRepository.findByUsername("student_pi41").isEmpty()) {
+        if (userRepository.findByUsername("student_pi41").isEmpty() && studentRole != null && groupPi41 != null) {
             User student3 = new User();
             student3.setUsername("student_pi41");
             student3.setPassword(passwordEncoder.encode("stud123"));
             student3.setEmail("student41@mail.ru");
             student3.setFirstName("Студент");
             student3.setLastName("ПИ-41");
+            student3.getRoles().add(studentRole);
+            student3.setGroup(groupPi41);
             userRepository.save(student3);
             System.out.println("✅ Студент ПИ-41 создан");
         }

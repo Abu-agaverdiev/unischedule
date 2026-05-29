@@ -1,7 +1,7 @@
 package com.unischedule.unischedule.controller;
 
-import com.unischedule.unischedule.entity.*;
-import com.unischedule.unischedule.repository.*;
+import com.unischedule.unischedule.entity.ScheduleItem;
+import com.unischedule.unischedule.repository.ScheduleItemRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -28,10 +28,11 @@ class ScheduleControllerTest {
     void testGetAllSchedule() {
         ScheduleItem item1 = new ScheduleItem();
         item1.setId(1L);
+
         ScheduleItem item2 = new ScheduleItem();
         item2.setId(2L);
-        List<ScheduleItem> items = Arrays.asList(item1, item2);
 
+        List<ScheduleItem> items = Arrays.asList(item1, item2);
         when(scheduleRepository.findAll()).thenReturn(items);
 
         List<ScheduleItem> result = scheduleController.getAll();
@@ -54,6 +55,8 @@ class ScheduleControllerTest {
     void testCreateScheduleItem() {
         ScheduleItem newItem = new ScheduleItem();
         newItem.setStartTime(LocalTime.of(10, 0));
+        newItem.setEndTime(LocalTime.of(12, 0));
+
         ScheduleItem savedItem = new ScheduleItem();
         savedItem.setId(1L);
 
